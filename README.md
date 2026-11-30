@@ -1798,6 +1798,7 @@ parameters and figures.
 | `r.n_planets_posterior` | planet-count posterior, trans-dimensional fits only |
 | `r.diagnostics` | `Diagnostics`: ladder acceptance, R-hat and ESS |
 | `r.fit_health` | pass/fail checks on the run |
+| `r.model_stats` | fit quality at the maximum-likelihood draw: `ln_L_max`, `k`, `n`, `BIC`, `AIC`, `chi2`, `dof`, `red_chi2`, per-`channels` n and χ², `ln_Z`, `ln_Z_err`, `evidence_reliable`; a quantity that does not apply is `None` with an entry in `reasons`; `{}` for a summary written before the block existed |
 | `r.loo`, `r.ppc`, `r.detection_limits` | leave-one-out, posterior predictive and detection-limit summaries |
 | `r.figures` | the figures written, as a mapping |
 | `r.elapsed_sec`, `r.n_evals` | wall time and likelihood evaluations |
