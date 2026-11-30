@@ -785,6 +785,17 @@ class JobResult:
         return self.raw.get("provenance") or {}
 
     @property
+    def model_stats(self) -> dict[str, Any]:
+        """Fit-quality statistics at the maximum-likelihood draw of the winning
+        model: `ln_L_max`, `k`, `n`, `BIC`, `AIC`, `chi2`, `dof`, `red_chi2`,
+        `channels` (per channel `n`, `chi2`, `red_chi2`, or the `reason` it has
+        none), `ln_Z`, `ln_Z_err`, `evidence_reliable` and `reasons` (why a
+        quantity is None). Empty for a summary written before this block existed
+        or when it could not be computed."""
+        ms = self.raw.get("model_stats")
+        return ms if isinstance(ms, dict) else {}
+
+    @property
     def n_planets_posterior(self):
         """Occupancy over planet count for a trans-dim run; None if fixed-dim."""
         return self.raw.get("n_planets_posterior")
@@ -857,6 +868,14 @@ class JobResult:
             out.append(f"  sampler : {self.sampler}")
         if self.n_planets_posterior is not None:
             out.append(f"  N_planets posterior: {self.n_planets_posterior}")
+        ms = self.model_stats
+        if isinstance(ms.get("ln_L_max"), (int, float)):
+            line = (f"  stats   : ln L_max = {ms['ln_L_max']:.2f}, k = {ms.get('k')}, "
+                    f"n = {ms.get('n')}")
+            for key, fmt in (("BIC", ".2f"), ("AIC", ".2f"), ("red_chi2", ".3g")):
+                if isinstance(ms.get(key), (int, float)):
+                    line += f", {key} = {ms[key]:{fmt}}"
+            out.append(line)
         if self.params:
             out.append("  params  : " + ", ".join(sorted(self.params)[:8])
                        + (" …" if len(self.params) > 8 else ""))
