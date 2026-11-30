@@ -130,3 +130,9 @@ def test_informed_init_and_period_jumps_are_reachable(cls):
     o = cls(informed_init=True, period_jump_prob=0.05).options()
     assert o == {"informed_init": True, "period_jump_prob": 0.05}
     assert cls().options() == {}
+
+
+def test_transdim_ladder_method_and_likelihood_off_are_reachable():
+    """Nereus 0.9.15 transdim_pt_emcee options; undeclared fields cannot be passed."""
+    o = engines.TransdimPTEmcee(ladder_adapt_method="vousden", likelihood_off=True).options()
+    assert o == {"ladder_adapt_method": "vousden", "likelihood_off": True}

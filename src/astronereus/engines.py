@@ -462,6 +462,12 @@ class TransdimPTEmcee(Engine):
     n_noise_bridge: int | None = None
     n_noise_relax: int | None = None
     untemper_transit: bool | None = None
+    # Nereus 0.9.15 and later. How the ladder adapts during burn-in: "barrier"
+    # (the Julia default, by the swap-rejection barrier) or "vousden".
+    ladder_adapt_method: Literal["barrier", "vousden"] | None = None
+    # Nereus 0.9.15 and later. A check of the sampler, not a fit: every state the
+    # likelihood can evaluate scores 0, so the run samples the prior on k.
+    likelihood_off: bool | None = None
     seed: int | None = None
     # Run until converged, as for `PTEmcee` (Nereus 0.9.0 and later). The gating set
     # is the model index (`n_planets`), the planet-slot parameters (assessed

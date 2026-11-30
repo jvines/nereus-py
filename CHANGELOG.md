@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.4.54
+
+Runs on the Nereus 0.9.15 runtime (fit-quality statistics, phase-lag activity
+decorrelation, model averaging over noise models, pointwise LOO, PPC χ² fixes).
 
 ### Added
 
@@ -9,6 +12,8 @@
   ln Z with its error and `evidence_reliable`; `reasons` says why a quantity is None).
   Empty for runs on a runtime that does not write it. `print(result)` shows a one-line
   digest when it is there.
+- `TransdimPTEmcee` takes `ladder_adapt_method` ("barrier" or "vousden") and
+  `likelihood_off`.
 
 ## 0.4.53
 
