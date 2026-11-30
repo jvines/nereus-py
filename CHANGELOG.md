@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `JobResult.model_stats`: the fit-quality block a Nereus run writes (ln L at the
+  maximum-likelihood draw, k, n, BIC, AIC, χ² and reduced χ² per channel and in total,
+  ln Z with its error and `evidence_reliable`; `reasons` says why a quantity is None).
+  Empty for runs on a runtime that does not write it. `print(result)` shows a one-line
+  digest when it is there.
+
 ## 0.4.53
 
 - Runs on the Nereus 0.9.14 runtime: trans-dim runs report their prior on k,
