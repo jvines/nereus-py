@@ -136,6 +136,14 @@ class RV(Channel):
       (default: every name in `indicators`); with it alone they are read from
       extra columns of `data[instrument]`, the way a job config's RV block
       carries them. Every instrument needs every named column.
+    - `gaia_dr4`: the star's Gaia DR4 epoch RVs, fetched at run time (ESA archive,
+      cache, or local files) and added as the instrument `GAIA_RVS` with its own
+      `gamma_GAIA_RVS` and `sigma_GAIA_RVS`, on this channel's time base. A DR4
+      `source_id`, or a dict of the `data.gaia_dr4` options: `source_id` |
+      `dr3_source_id`, `rv_instrument`, `drop_rv_outliers`, `offline`, `refresh`,
+      `cache_dir`, `local_dir`, `epoch_rv_path`, `manifest`. The epoch astrometry
+      stays an `Astrometry(iad=[{"catalogue": "gaia_dr4", ...}])` entry. With no
+      `data`, the Gaia RVs are fitted alone.
 
     `RV.from_file(path, **kw)` builds that mapping from a table; see `read_rv`.
     """
@@ -148,6 +156,12 @@ class RV(Channel):
     marginalize_gamma: bool = False
     indicators: Mapping[str, Mapping[str, Sequence[float]]] | None = None
     indicator_cols: Sequence[str] | None = None
+    gaia_dr4: Any = None
+
+    _GAIA_DR4_KEYS = ("source_id", "dr3_source_id", "rv_instrument",
+                      "drop_rv_outliers", "offline", "refresh", "cache_dir",
+                      "data_structure", "local_dir", "epoch_rv_path", "manifest")
+    _GAIA_DR4_PATHS = ("cache_dir", "local_dir", "epoch_rv_path", "manifest")
 
     def __post_init__(self):
         if self.indicators is not None:
@@ -168,11 +182,40 @@ class RV(Channel):
                 or not isinstance(self.trend_order, int) or self.trend_order < 0):
             raise ValueError("RV(trend_order=...) must be a non-negative integer; "
                              f"got {self.trend_order!r}")
+        if self.gaia_dr4 is not None:
+            self.gaia_dr4 = self._gaia_dr4_wire(self.gaia_dr4)
+
+    @classmethod
+    def _gaia_dr4_wire(cls, g):
+        if isinstance(g, Mapping):
+            bad = sorted(set(map(str, g)) - set(cls._GAIA_DR4_KEYS))
+            if bad:
+                raise ValueError(
+                    f"RV(gaia_dr4=...): unknown option(s) {bad}; it takes "
+                    f"{', '.join(cls._GAIA_DR4_KEYS)}. The epoch astrometry is an "
+                    "Astrometry iad entry with catalogue 'gaia_dr4'")
+            if ("source_id" in g) == ("dr3_source_id" in g):
+                raise ValueError("RV(gaia_dr4=...) needs exactly one of source_id "
+                                 "(Gaia DR4) and dr3_source_id")
+            out = {}
+            for k, v in g.items():
+                k = str(k)
+                if v is None:
+                    continue
+                if k in cls._GAIA_DR4_PATHS:
+                    v = (os.fspath(v) if isinstance(v, (str, os.PathLike))
+                         else [os.fspath(x) for x in v])
+                out[k] = v
+            return out
+        if isinstance(g, bool) or not isinstance(g, (int, str)):
+            raise ValueError("RV(gaia_dr4=...) is a Gaia DR4 source_id or a dict of "
+                             f"options; got {g!r}")
+        return {"source_id": g}
 
     @classmethod
     def from_file(cls, path, *, jitter="default", trend_order=0,
                   gamma_per_instrument=True, share=None,
-                  marginalize_gamma=False, indicators=None, indicator_cols=None,
+                  marginalize_gamma=False, indicators=None, indicator_cols=None, gaia_dr4=None,
                   **read_kw):
         """`RV` straight from a table. Channel options pass through; the rest
         goes to `read_rv` (`format=`, `rename=`, `time_offset=`, `session=`)."""
@@ -180,13 +223,13 @@ class RV(Channel):
                    trend_order=trend_order,
                    gamma_per_instrument=gamma_per_instrument, share=share,
                    marginalize_gamma=marginalize_gamma, indicators=indicators,
-                   indicator_cols=indicator_cols)
+                   indicator_cols=indicator_cols, gaia_dr4=gaia_dr4)
 
     @classmethod
     def from_table(cls, table, *, jitter="default", trend_order=0,
                    gamma_per_instrument=True, share=None,
                    marginalize_gamma=False, indicators=None,
-                   indicator_cols=None, **kw):
+                   indicator_cols=None, gaia_dr4=None, **kw):
         """`RV` from a table you already have in Python -- a pandas
         DataFrame, an astropy Table, a numpy structured array, or a dict of
         columns.
@@ -203,14 +246,14 @@ class RV(Channel):
                    trend_order=trend_order,
                    gamma_per_instrument=gamma_per_instrument, share=share,
                    marginalize_gamma=marginalize_gamma, indicators=indicators,
-                   indicator_cols=indicator_cols)
+                   indicator_cols=indicator_cols, gaia_dr4=gaia_dr4)
 
     @classmethod
     def from_arrays(cls, t, rv, rv_err, *, instrument="INST",
                     time_offset="auto", rename=None, jitter="default",
                     trend_order=0, gamma_per_instrument=True, share=None,
                     marginalize_gamma=False, indicators=None,
-                    indicator_cols=None):
+                    indicator_cols=None, gaia_dr4=None):
         """`RV` from three bare arrays. `instrument` is one label for every
         row, or a per-row sequence of labels."""
         from ._ingest import group_by_instrument, resolve_time
@@ -219,12 +262,13 @@ class RV(Channel):
         return cls(data=data, jitter=jitter, trend_order=trend_order,
                    gamma_per_instrument=gamma_per_instrument, share=share,
                    marginalize_gamma=marginalize_gamma, indicators=indicators,
-                   indicator_cols=indicator_cols)
+                   indicator_cols=indicator_cols, gaia_dr4=gaia_dr4)
 
     @classmethod
     def from_vizier(cls, catalogue, *, jitter="default", trend_order=0,
                     gamma_per_instrument=True, share=None,
-                    marginalize_gamma=False, indicators=None,
+                    marginalize_gamma=False, indicators=None, indicator_cols=None,
+                    gaia_dr4=None,
                     row_limit=-1, columns=None, constraints=None, **kw):
         """`RV` straight from a VizieR catalogue (needs `astroquery`).
 
@@ -242,7 +286,7 @@ class RV(Channel):
                    trend_order=trend_order,
                    gamma_per_instrument=gamma_per_instrument, share=share,
                    marginalize_gamma=marginalize_gamma, indicators=indicators,
-                   indicator_cols=indicator_cols)
+                   indicator_cols=indicator_cols, gaia_dr4=gaia_dr4)
 
 
 @dataclass
@@ -430,74 +474,6 @@ class Astrometry(Channel):
                    relast={"values": read_relastrom(path, **read_kw)})
 
 
-class GaiaDR4(Channel):
-    """Gaia DR4 epoch data of one source: epoch RVs and/or epoch astrometry,
-    fetched at run time (archive, cache or local files).
-
-        GaiaDR4(4912062772547406976)                       # both products
-        GaiaDR4(4912062772547406976, epoch_astrometry=False)   # RVs only
-        GaiaDR4(dr3_source_id=4912062772547406976, offline=True,
-                local_dir="~/dr4")
-
-    It is the `data.gaia_dr4` block of a `run_job` config, read by the same code:
-    the epoch RVs join the fit as the RV instrument `GAIA_RVS` (own
-    `gamma_GAIA_RVS`, `sigma_GAIA_RVS`), the astrometry as the intermediate-
-    astrometry instrument `GaiaDR4_<id>`, and the fetch provenance is in the
-    result summary under `gaia_dr4`. Give it to `fit_joint`, alone or with other
-    channels. Exactly one of `source_id` (DR4) and `dr3_source_id`.
-
-    Options: `instrument`, `rv_instrument`, `jitter`, `clip_outliers`,
-    `drop_rv_outliers`, `offline`, `refresh`, `cache_dir`, `data_structure`,
-    `local_dir`, `epoch_astrometry_path`, `epoch_rv_path`, `manifest`.
-
-    With an `Astrometry(iad=[{"catalogue": "gaia_dr4", ...}])` entry for the same
-    star, pass `epoch_astrometry=False`: the same transits would be counted twice.
-    """
-    source = "GAIA_DR4"
-    OPTIONS = ("instrument", "rv_instrument", "jitter", "clip_outliers",
-               "drop_rv_outliers", "offline", "refresh", "cache_dir",
-               "data_structure", "local_dir", "epoch_astrometry_path",
-               "epoch_rv_path", "manifest")
-
-    def __init__(self, source_id=None, *, dr3_source_id=None, epoch_rv=True,
-                 epoch_astrometry=True, **options):
-        if (source_id is None) == (dr3_source_id is None):
-            raise ValueError("GaiaDR4 needs exactly one of source_id (the Gaia "
-                             "DR4 id) and dr3_source_id")
-        bad = sorted(set(options) - set(self.OPTIONS))
-        if bad:
-            raise TypeError(f"GaiaDR4: unknown option(s) {bad}. Known: "
-                            f"source_id, dr3_source_id, epoch_rv, epoch_astrometry, "
-                            f"{', '.join(self.OPTIONS)}")
-        if not (epoch_rv or epoch_astrometry):
-            raise ValueError("GaiaDR4 asks for neither epoch_rv nor epoch_astrometry")
-        self.source_id = None if source_id is None else int(source_id)
-        self.dr3_source_id = None if dr3_source_id is None else int(dr3_source_id)
-        self.epoch_rv = bool(epoch_rv)
-        self.epoch_astrometry = bool(epoch_astrometry)
-        self.options = dict(options)
-
-    def to_wire(self) -> dict[str, Any]:
-        d: dict[str, Any] = {"epoch_rv": self.epoch_rv,
-                             "epoch_astrometry": self.epoch_astrometry}
-        if self.source_id is not None:
-            d["source_id"] = self.source_id
-        if self.dr3_source_id is not None:
-            d["dr3_source_id"] = self.dr3_source_id
-        for k, v in self.options.items():
-            if v is not None:
-                if k in ("cache_dir", "local_dir", "epoch_astrometry_path",
-                         "epoch_rv_path", "manifest"):
-                    # Paths may be str or os.PathLike; local_dir may also be a list.
-                    v = (os.fspath(v) if isinstance(v, (str, os.PathLike))
-                         else [os.fspath(x) for x in v])
-                d[k] = v
-        return d
-
-    def __repr__(self):
-        return f"GaiaDR4({self.to_wire()})"
-
-
 @dataclass
 class RM(Channel):
     """Rossiter-McLaughlin in radial velocity.
@@ -631,5 +607,5 @@ def _sb_velocities(v: Any, which: str) -> Any:
     return dict(v.data)
 
 
-__all__ = ["Channel", "RV", "Transit", "Astrometry", "GaiaDR4", "RM", "Night",
+__all__ = ["Channel", "RV", "Transit", "Astrometry", "RM", "Night",
            "TTV", "SB2", "read_rv", "read_photometry", "read_relastrom"]

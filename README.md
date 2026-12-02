@@ -1409,29 +1409,31 @@ res = s.fit_astrometry(
 )
 ```
 
-### Gaia DR4 epoch data (`GaiaDR4`)
+### Gaia DR4 epoch RVs (`RV(gaia_dr4=...)`)
 
-The `GaiaDR4` channel brings a source's DR4 epoch RVs and/or epoch astrometry,
-fetched at run time (archive, cache or local files) by the same code as a job
-config's `data.gaia_dr4` block. The RVs become the RV instrument `GAIA_RVS`
-(`gamma_GAIA_RVS`, `sigma_GAIA_RVS`), the astrometry the instrument
-`GaiaDR4_<id>`; `summary["gaia_dr4"]` has the products and hashes.
+The RV channel takes the star's Gaia DR4 epoch RVs: `gaia_dr4` is the DR4
+`source_id` (or a dict of options). They are fetched at run time (ESA archive,
+content-addressed cache, or local files) by the same code as a job config's
+`data.gaia_dr4` block, join the channel as the instrument `GAIA_RVS`
+(`gamma_GAIA_RVS`, `sigma_GAIA_RVS`) on its time base, and
+`summary["gaia_dr4"]` records the products and their hashes. The DR4 epoch
+astrometry stays an `Astrometry` `iad` entry.
 
 ```python
+rv  = RV(data=read_rv("rvs.dat"), gaia_dr4=4912062772547406976)
 ast = Astrometry(iad=[{"catalogue": "hipparcos", "hip": 8541},
                       {"catalogue": "gaia_dr4", "source_id": 4912062772547406976}])
-s.fit_joint(rv, ast, GaiaDR4(4912062772547406976, epoch_astrometry=False),
-            priors=..., engine=engines.PTEmcee(...), output_dir="out")
+s.fit_joint(rv, ast, priors=..., engine=engines.PTEmcee(...), output_dir="out")
 
-s.fit_joint(GaiaDR4(4912062772547406976))        # both products, no other data
+RV(gaia_dr4={"dr3_source_id": 4912062772547406976, "local_dir": "~/dr4"})  # offline
+RV(gaia_dr4=4912062772547406976)   # the Gaia RVs alone
 ```
 
-Exactly one of `source_id` (DR4) and `dr3_source_id`; the other keys are the
-job block's (`instrument`, `rv_instrument`, `jitter`, `clip_outliers`,
-`drop_rv_outliers`, `offline`, `refresh`, `cache_dir`, `local_dir`,
-`epoch_astrometry_path`, `epoch_rv_path`, `manifest`). Epoch astrometry next to
-an `iad` entry for the same star is refused as double counting: pass
-`epoch_astrometry=False`.
+Dict keys: exactly one of `source_id` (DR4) and `dr3_source_id`, then
+`rv_instrument`, `drop_rv_outliers`, `offline`, `refresh`, `cache_dir`,
+`local_dir`, `epoch_rv_path`, `manifest`. Gaia epoch RVs are only published for
+G_RVS <= 14. The Gaia RVs are precise to roughly km/s, so give
+`sigma_GAIA_RVS` a prior wide enough for that.
 
 ### Relative astrometry (imaging)
 
