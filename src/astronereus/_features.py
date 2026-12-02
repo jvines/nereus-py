@@ -189,7 +189,9 @@ def _fit_channels(session, channels, **kw):
     """The dedicated fit_* for a channel set: one RV, Transit or Astrometry
     channel goes to its own entry point, several to `fit_joint`."""
     from . import _fit
-    from .channels import RV, Astrometry, Transit
+    from .channels import RV, Astrometry, GaiaDR4, Transit
+    if any(isinstance(c, GaiaDR4) for c in channels):
+        return _fit.fit_joint(*channels, session=session, **kw)
     if len(channels) == 1:
         ch = channels[0]
         if isinstance(ch, RV):

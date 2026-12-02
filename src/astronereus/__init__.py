@@ -27,7 +27,7 @@ from ._fit import (
     replot,
     fit_rv, fit_transit, fit_astrometry, fit_rm,
                    fit_tomography, fit_ttv, fit_binary, fit_joint)
-from .channels import (RV, Transit, Astrometry, RM, Night, TTV, SB2,
+from .channels import (RV, Transit, Astrometry, GaiaDR4, RM, Night, TTV, SB2,
                        read_rv, read_photometry, read_relastrom)
 from .stopping import Stopping
 from . import engines, channels, datasets, priors
@@ -44,9 +44,9 @@ __all__ = ["JULIA_VERSION", "RUNTIME_VERSION", "CPU_TARGETS", "BundleError", "Da
            "check_updates", "UpdateAvailableWarning", "UpdateStatus",
            "fit_rv", "fit_transit", "fit_astrometry", "fit_rm",
            "fit_tomography", "fit_ttv", "fit_binary", "fit_joint",
-           "RV", "Transit", "Astrometry", "RM", "Night", "TTV", "SB2",
+           "RV", "Transit", "Astrometry", "GaiaDR4", "RM", "Night", "TTV", "SB2",
            "Stopping", "engines", "channels", "datasets", "priors"]
-__version__ = "0.4.55"
+__version__ = "0.4.56"
 
 
 def daemon(**kw) -> JuliaDaemon:
