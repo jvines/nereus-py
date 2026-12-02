@@ -4,6 +4,8 @@
 
 Runs on the Nereus 0.9.17 runtime (typed `gaia_dr4` on the fits; burn-in guards).
 
+- `GaiaDR4(..., local_dir=Path(...))` (or any os.PathLike path option) is accepted; it raised TypeError.
+
 - **`GaiaDR4` channel**: Gaia DR4 epoch RVs and epoch astrometry in the typed fits.
   `fit_joint(rv, ast, GaiaDR4(source_id, epoch_astrometry=False), ...)`, or
   `fit_joint(GaiaDR4(source_id))` for both products. The RVs join as the instrument
