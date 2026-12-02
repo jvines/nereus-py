@@ -14,6 +14,7 @@ than an enum of named combinations.
 
 from __future__ import annotations
 
+import os
 from dataclasses import InitVar, dataclass, field
 from typing import Any, Literal, Mapping, Sequence
 
@@ -485,9 +486,12 @@ class GaiaDR4(Channel):
             d["dr3_source_id"] = self.dr3_source_id
         for k, v in self.options.items():
             if v is not None:
-                d[k] = [str(x) for x in v] if k == "local_dir" and not isinstance(v, str) else (
-                    str(v) if k in ("cache_dir", "local_dir", "epoch_astrometry_path",
-                                    "epoch_rv_path", "manifest") else v)
+                if k in ("cache_dir", "local_dir", "epoch_astrometry_path",
+                         "epoch_rv_path", "manifest"):
+                    # Paths may be str or os.PathLike; local_dir may also be a list.
+                    v = (os.fspath(v) if isinstance(v, (str, os.PathLike))
+                         else [os.fspath(x) for x in v])
+                d[k] = v
         return d
 
     def __repr__(self):
