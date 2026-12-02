@@ -1409,6 +1409,30 @@ res = s.fit_astrometry(
 )
 ```
 
+### Gaia DR4 epoch data (`GaiaDR4`)
+
+The `GaiaDR4` channel brings a source's DR4 epoch RVs and/or epoch astrometry,
+fetched at run time (archive, cache or local files) by the same code as a job
+config's `data.gaia_dr4` block. The RVs become the RV instrument `GAIA_RVS`
+(`gamma_GAIA_RVS`, `sigma_GAIA_RVS`), the astrometry the instrument
+`GaiaDR4_<id>`; `summary["gaia_dr4"]` has the products and hashes.
+
+```python
+ast = Astrometry(iad=[{"catalogue": "hipparcos", "hip": 8541},
+                      {"catalogue": "gaia_dr4", "source_id": 4912062772547406976}])
+s.fit_joint(rv, ast, GaiaDR4(4912062772547406976, epoch_astrometry=False),
+            priors=..., engine=engines.PTEmcee(...), output_dir="out")
+
+s.fit_joint(GaiaDR4(4912062772547406976))        # both products, no other data
+```
+
+Exactly one of `source_id` (DR4) and `dr3_source_id`; the other keys are the
+job block's (`instrument`, `rv_instrument`, `jitter`, `clip_outliers`,
+`drop_rv_outliers`, `offline`, `refresh`, `cache_dir`, `local_dir`,
+`epoch_astrometry_path`, `epoch_rv_path`, `manifest`). Epoch astrometry next to
+an `iad` entry for the same star is refused as double counting: pass
+`epoch_astrometry=False`.
+
 ### Relative astrometry (imaging)
 
 Separations and position angles of a resolved companion. `read_relastrom` reads an
