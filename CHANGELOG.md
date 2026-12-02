@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.55
+
+Runs on the Nereus 0.9.16 runtime: Gaia DR4 epoch astrometry and epoch RVs at run
+time (`data.gaia_dr4` in a `run_job` config: archive, cache or local files), `iad`
+references to a DR4 `source_id` read from the released products, shared RV jitter
+across series of one instrument (`model.sharing.sigma`), the tempered evidence
+refused while the rungs settle, and faster trans-dim BLS scans.
+
 ## 0.4.54
 
 Runs on the Nereus 0.9.15 runtime (fit-quality statistics, phase-lag activity
