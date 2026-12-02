@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.4.56
+
+Runs on the Nereus 0.9.17 runtime (typed `gaia_dr4` on the fits; burn-in guards).
 
 - **`GaiaDR4` channel**: Gaia DR4 epoch RVs and epoch astrometry in the typed fits.
   `fit_joint(rv, ast, GaiaDR4(source_id, epoch_astrometry=False), ...)`, or
