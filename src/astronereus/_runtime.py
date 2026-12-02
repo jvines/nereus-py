@@ -374,7 +374,7 @@ def _verify(path: Path, sha256: str | None) -> None:
 # on GitHub directly: a GitHub-only tag is pruned by the next mirror sync,
 # which demotes the release to a draft and makes these URLs 404. There is no
 # intermediate staging repository -- the mirror is direct. See DEPLOYMENT.md.
-_REL = "https://github.com/jvines/Nereus.jl/releases/download/v0.9.15"
+_REL = "https://github.com/jvines/Nereus.jl/releases/download/v0.9.16"
 
 #: The Nereus version inside the bundles below. `pip install -U astronereus`
 #: cannot touch the cached runtime, and `PY_API_VERSION` only catches an
@@ -383,18 +383,18 @@ _REL = "https://github.com/jvines/Nereus.jl/releases/download/v0.9.15"
 #: v0.5.3 with no sign of it. So a cached runtime older than this is refetched
 #: on the next start (`is_stale`); where that is switched off, `Session.start()`
 #: compares this against `ping`'s `nereus` field and says what to do about it.
-RUNTIME_VERSION = "0.9.15"
+RUNTIME_VERSION = "0.9.16"
 
 BUNDLES: dict[str, tuple[str, str]] = {
     "macos-arm64": (
         f"{_REL}/nereus-runtime-1.13.3-macos-arm64.tar.zst",
-        "2bb9d581eefd6493d173ff1d9af821e7c5b9ec977f22d89959a9fc269ed20b50"),
+        "bcd1fc49cb7afcc292606aabf36e09b528b75b906e016f1f79a20eec8ab1e035"),
     "linux-x86_64": (
         f"{_REL}/nereus-runtime-1.13.3-linux-x86_64.tar.zst",
-        "422512ba2c152c65fb2e37ac912ed958dd3873fbfbf925a9f237fc440a0fda1b"),
+        "678536ed5dfdcc7c407e3094878ef9ab8e1d978c35ffb062ee8679fe91e0eecb"),
     "linux-aarch64": (
         f"{_REL}/nereus-runtime-1.13.3-linux-aarch64.tar.zst",
-        "f161e56842e550f1b31aa6b13707c9044a28ecdc06f62cce320c469e3f38b77c"),
+        "ff761eb0b6ee84aaee85b5880e1a435faaca6e8c8c74942682f207e1fd6d42dd"),
 }
 
 
