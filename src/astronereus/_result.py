@@ -136,6 +136,7 @@ _UNITS = {
     "trend_P_min": "d", "trend_K_min": "m/s",
     "trend_Msini_min": "M_jup", "trend_Mc_min_torres": "M_jup",
     "M_s_rho": "M_sun", "logg_s": "dex",
+    "TSM": "", "ESM": "",
 }
 _M_JUP_PER_M_SUN = 1047.5655        # IAU 2015 nominal
 _M_EARTH_PER_M_SUN = 332946.0787

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- TSM and ESM are standard dimensionless derived results when the planet and stellar inputs are available. Nereus fills missing `J_mag` / `K_mag` from cached 2MASS J / Ks photometry; explicit values win. Fit keywords accept `gaia_id`, `name`, `hip_id`, `ra_deg`, `dec_deg` and `photometry_offline=True` for cache-only lookup. Magnitude sources are in `result.raw["run_info"]["photometry"]`. The additive changes retain `PY_API_VERSION = 4`.
+
 - `omega_p_deg` is gone from the derived rows (Nereus no longer reports it: it was `omega_deg` + 180°). `omega_deg` is the star's argument of periastron; the companion's is ω + 180°.
 
 ## 0.4.57
