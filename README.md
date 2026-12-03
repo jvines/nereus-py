@@ -1938,6 +1938,10 @@ that also renders itself in a notebook. In an attribute name `/`, `.` and `-` be
 `_`: `r.figures.models_RV_phasefold_K1`. Putting `r.figures` in a notebook cell shows
 all of them. Plot names, `plot_kwargs=` and `save_pdf=True` are described in
 [plotting.md](https://github.com/jvines/Nereus.jl/blob/main/docs/src/plotting.md).
+Figures draw every point they fitted. Display binning (RV and transit phase folds, the
+astrometry sky plots) is opt-in: `bin_plots=True`, with `bin_target=` (points per phase
+bin) and `bin_gap=` (astrometry normal-point gap in days). They are sent as
+`output.bin_plots`, `output.bin_target` and `output.bin_gap`.
 
 ### Output files
 

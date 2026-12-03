@@ -372,3 +372,37 @@ def test_priors_cross_the_wire_untouched():
          "secosw_k1": pr.normal(0.0, 0.1, lo=-0.5, hi=0.5)}
     _fit.fit_rv(_RV, session=s, priors=p)
     assert s.payload["priors"] == p
+
+
+# --- plot binning is an explicit option (default off) -------------------------
+
+def test_plot_binning_keywords_are_whitelisted():
+    for k in ("bin_plots", "bin_target", "bin_gap"):
+        assert k in _fit._MODEL_KW
+
+
+def test_plot_binning_default_is_off_and_option_goes_to_output_block():
+    kw = {}
+    _fit._fold_bin_options(kw)
+    assert kw == {}                                   # nothing sent: Nereus draws every point
+    kw = {"bin_plots": True, "bin_target": 12, "bin_gap": 0.02,
+          "output": {"loo": False}}
+    _fit._fold_bin_options(kw)
+    assert kw == {"output": {"loo": False, "bin_plots": True,
+                             "bin_target": 12, "bin_gap": 0.02}}
+
+
+def test_replot_sends_binning_in_output():
+    s = _Session()
+    try:
+        _fit.replot(output_dir="o", plots=["rv_phasefold"], bin_plots=True,
+                    bin_gap=0.01, session=s)
+    except Exception:
+        pass
+    assert s.payload["output"] == {"bin_plots": True, "bin_gap": 0.01}
+    s = _Session()
+    try:
+        _fit.replot(output_dir="o", plots=["rv_phasefold"], session=s)
+    except Exception:
+        pass
+    assert "output" not in s.payload
