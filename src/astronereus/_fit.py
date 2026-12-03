@@ -74,7 +74,9 @@ _MODEL_KW = (
 # them into their job config's star block, Nereus 0.9.2 and later).
 # tests/test_star_keywords.py checks this tuple against Nereus.
 _STAR_KW = ("T_eff", "J_mag", "K_mag", "Ab",
-            "sigma_M_s", "sigma_R_s", "sigma_T_eff")
+            "sigma_M_s", "sigma_R_s", "sigma_T_eff",
+            "distance_pc", "trend_sep_arcsec", "separation_epoch",
+            "gaia_id", "name", "hip_id", "ra_deg", "dec_deg", "photometry_offline")
 
 
 def _gaia_extra(gaia_id, name, extra: dict | None = None) -> dict | None:
