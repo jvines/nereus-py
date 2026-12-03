@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Plots do not bin by default.** `bin_plots=True` (with `bin_target=`, `bin_gap=`) turns
+  display binning on for the figures that can bin; it reaches Nereus as
+  `output.bin_plots` / `output.bin_target` / `output.bin_gap`, in the fits and in `replot`.
+  Needs the Nereus release that reads those keys.
 - **`GaiaDR4` channel**: Gaia DR4 epoch RVs and epoch astrometry in the typed fits.
   `fit_joint(rv, ast, GaiaDR4(source_id, epoch_astrometry=False), ...)`, or
   `fit_joint(GaiaDR4(source_id))` for both products. The RVs join as the instrument
