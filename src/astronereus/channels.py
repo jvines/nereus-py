@@ -18,6 +18,8 @@ import os
 from dataclasses import InitVar, dataclass, field
 from typing import Any, Literal, Mapping, Sequence
 
+from ._ingest import time_offset_value
+
 
 class Channel:
     source: str = ""
@@ -37,7 +39,7 @@ def _load(action, payload, session=None):
     return session.raw(action, payload)
 
 
-def read_rv(path, *, session=None, format="auto", time_offset=2_400_000.5,
+def read_rv(path, *, session=None, format="auto", time_offset="auto",
             rename=None, instrument_names=None,
             t_col="bjd", rv_col="rv", err_col="rv_err", inst_col="inst"):
     """Read an RV table into `{instrument: {t, rv, rv_err}}` -- the shape
@@ -59,10 +61,11 @@ def read_rv(path, *, session=None, format="auto", time_offset=2_400_000.5,
       - `"orvara"`  -- whitespace, INTEGER instrument ids in column 4
       - `"labeled"` -- whitespace, STRING instrument labels in column 4
 
-    `time_offset` is SUBTRACTED from the time column and applied identically
-    for every format, so the readers cannot disagree about the time scale. The
-    default converts BJD to MJD, which is what Nereus models in; pass 0 for
-    times already in MJD.
+    `time_offset` is applied identically for every format, so the readers
+    cannot disagree about the time scale. Nereus takes full BJD_TDB: the
+    default ("auto") keeps the times as read. For a file in a reduced time,
+    name it (`time_offset="mjd"`, "rjd", "btjd", "bkjd") and the format's
+    offset is added; a number is subtracted as given.
 
     `rename` maps raw instrument labels to the names your priors use, e.g.
     `{"j": "HIRES", "lick": "Lick"}`. `instrument_names` replaces them
@@ -71,7 +74,8 @@ def read_rv(path, *, session=None, format="auto", time_offset=2_400_000.5,
     Needs a running session (it is the Julia reader doing the work); one is
     started lazily if you do not pass `session=`.
     """
-    payload = {"path": str(path), "format": format, "time_offset": time_offset,
+    payload = {"path": str(path), "format": format,
+               "time_offset": time_offset_value(time_offset),
                "t_col": t_col, "rv_col": rv_col, "err_col": err_col,
                "inst_col": inst_col}
     if rename:
@@ -82,7 +86,7 @@ def read_rv(path, *, session=None, format="auto", time_offset=2_400_000.5,
 
 
 def read_photometry(path, *, session=None, instrument="TESS",
-                    trim_window=None, time_offset=0.0):
+                    trim_window=None, time_offset="auto"):
     """Read a light curve into `{instrument: {t, flux, flux_err}}` for
     `Transit(data=...)`, via Nereus's exported `load_tess_lc`.
 
@@ -90,7 +94,7 @@ def read_photometry(path, *, session=None, instrument="TESS",
     to pick a contiguous slab when a sector spans a downlink gap.
     """
     payload = {"path": str(path), "instrument": instrument,
-               "time_offset": time_offset}
+               "time_offset": time_offset_value(time_offset)}
     if trim_window is not None:
         payload["trim_window"] = [float(trim_window[0]), float(trim_window[1])]
     return _load("load_photometry", payload, session)["data"]
@@ -238,8 +242,9 @@ class RV(Channel):
                           instrument="inst")
 
         Column names are guessed from the usual spellings when not given.
-        `time_offset="auto"` (the default) converts full Julian Dates to MJD
-        and leaves MJD alone; BTJD/BKJD need an explicit offset.
+        `time_offset="auto"` (the default) keeps the times as read (Nereus
+        takes full BJD_TDB); name a reduced time with `time_offset="mjd"`,
+        "rjd", "btjd" or "bkjd" to put it on full BJD.
         """
         from ._ingest import rv_from_table
         return cls(data=rv_from_table(table, **kw), jitter=jitter,
