@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `omega_p_deg` is gone from the derived rows (Nereus no longer reports it: it was `omega_deg` + 180°). `omega_deg` is the star's argument of periastron; the companion's is ω + 180°.
+
 ## 0.4.57
 
 ### Changed (Gaia DR4)

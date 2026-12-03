@@ -82,6 +82,6 @@ def test_derived_rows_have_units_without_a_runtime_unit():
     assert _unit_of("logg_s") == "dex"
     assert _unit_of("M_s_rho") == "M_sun"
     assert _unit_of("sep_mas_k1") == "mas"
-    assert _unit_of("omega_p_deg_k1") == "deg"
+    assert _unit_of("omega_deg_k1") == "deg"
     # the runtime's unit wins
     assert _unit_of("trend_P_min", {"unit": "d"}) == "d"
