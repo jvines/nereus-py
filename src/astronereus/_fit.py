@@ -15,7 +15,7 @@ from __future__ import annotations
 from typing import Any, Literal, Mapping, Sequence
 
 from . import engines as _eng
-from .channels import (RV, Astrometry, Channel, GaiaDR4, Night, RM, SB2, Transit,
+from .channels import (RV, Astrometry, Channel, Night, RM, SB2, Transit,
                        TTV)
 from .stopping import Stopping
 
@@ -505,19 +505,10 @@ def fit_joint(*channels: Channel, planets: int | Sequence[int] = 1,
     (one name per planet, e.g. `["RVPM_GD"]` for a gravity-darkened transit
     with RV), `noise_models`, `noise_menu` and `ttv_epochs`; see `fit_rv`.
     """
-    gaia_dr4 = None
-    g4 = [c for c in channels if isinstance(c, GaiaDR4)]
-    if len(g4) > 1:
-        raise ValueError("two GaiaDR4 channels; one per fit (give its options "
-                         "once)")
-    if g4:
-        gaia_dr4 = g4[0].to_wire()
-        channels = tuple(c for c in channels if not isinstance(c, GaiaDR4))
-        _check_gaia_dr4_double_count(g4[0], channels)
-    if not channels and gaia_dr4 is None:
+    if not channels:
         raise ValueError("fit_joint needs at least one channel; for a single "
                          "technique use the dedicated fit_* function")
-    if len(channels) == 1 and gaia_dr4 is None:
+    if len(channels) == 1:
         raise ValueError(
             f"fit_joint with one channel — use the dedicated entry point for "
             f"{type(channels[0]).__name__} instead, it has a clearer signature")
@@ -528,38 +519,10 @@ def fit_joint(*channels: Channel, planets: int | Sequence[int] = 1,
     # Sent only when asked for: a runtime that predates the keyword has no
     # `use_rho_s` on Julia's fit_joint, and `False` is its default anyway.
     extra = _gaia_extra(gaia_id, name, {"use_rho_s": True} if use_rho_s else None)
-    if gaia_dr4 is not None:
-        extra = {**(extra or {}), "gaia_dr4": gaia_dr4}
     return _run(_sess(session), "fit_joint", list(channels), planets=planets,
                 engine=engine, stopping=stopping, stop_file=stop_file, output_dir=output_dir, priors=priors,
                 extra=extra, star=True, config_overrides=config_overrides,
                 **model_kw)
-
-
-def _check_gaia_dr4_double_count(g, channels):
-    """GaiaDR4 epoch astrometry next to an `iad` entry for the same star."""
-    if not g.epoch_astrometry:
-        return
-    name = g.options.get("instrument")
-    for ch in channels:
-        if not isinstance(ch, Astrometry) or ch.iad is None:
-            continue
-        specs = ch.iad if isinstance(ch.iad, (list, tuple)) else [ch.iad]
-        for sp in specs:
-            if not isinstance(sp, Mapping):
-                continue
-            if str(sp.get("catalogue", "")).lower() not in ("gaia_dr4", "gaia_epoch", "dr4"):
-                continue
-            sid = sp.get("source_id")
-            same = (g.source_id is not None and sid is not None
-                    and int(sid) == g.source_id) or (
-                name is not None and sp.get("instrument") == name)
-            if same or (g.dr3_source_id is not None and name is None):
-                raise ValueError(
-                    "GaiaDR4 brings the epoch astrometry of a star that the "
-                    "Astrometry channel's iad already has as a gaia_dr4 entry: the "
-                    "same transits would be counted twice. Use "
-                    "GaiaDR4(..., epoch_astrometry=False) for the RVs only")
 
 
 def _sess(session):

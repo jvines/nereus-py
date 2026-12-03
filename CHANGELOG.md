@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.56
 
 - **Plots do not bin by default.** `bin_plots=True` (with `bin_target=`, `bin_gap=`) turns
   display binning on for the figures that can bin; it reaches Nereus as
@@ -15,6 +15,15 @@
   runtime with the `gaia_dr4` keyword (next Nereus release). With an `iad` entry for
   the same star, give `epoch_astrometry=False`; otherwise it is refused as double
   counting.
+Runs on the Nereus 0.9.17 runtime (typed `gaia_dr4` on the fits; burn-in guards).
+
+- **Gaia DR4 epoch RVs in the RV channel**: `RV(data=..., gaia_dr4=<DR4 source_id>)`, or
+  `gaia_dr4={...}` with the options of a job config's `data.gaia_dr4` block (`dr3_source_id`,
+  `offline`, `local_dir`, `epoch_rv_path`, ...; paths may be `pathlib.Path`). The RVs join as
+  `GAIA_RVS` (`gamma_GAIA_RVS`, `sigma_GAIA_RVS`) on the channel's time base; the provenance is in
+  the summary under `gaia_dr4`. The epoch astrometry stays an `Astrometry` `iad` entry.
+- `RV.from_vizier` raised NameError (it passed an undefined `indicator_cols`); it now takes
+  `indicator_cols`.
 
 ## 0.4.55
 
