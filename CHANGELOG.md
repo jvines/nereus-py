@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.57
 
 - **Plots do not bin by default.** `bin_plots=True` (with `bin_target=`, `bin_gap=`) turns
   display binning on for the figures that can bin; it reaches Nereus as
