@@ -2,6 +2,10 @@
 
 ## 0.4.57
 
+### Changed (Gaia DR4)
+
+- The Gaia DR4 epoch RVs from `RV(gaia_dr4=...)` are the instrument `Gaia` (`gamma_Gaia`, `sigma_Gaia`), the name Nereus 0.9.18 gives them; it was `GAIA_RVS`.
+
 ### Changed (time base)
 
 - **Times stay on full BJD_TDB.** Nereus 0.9.18 takes one time format, full BJD_TDB, and refuses anything else rather than guess its base. `read_rv` no longer converts BJD to MJD (its default was `time_offset=2400000.5`), and `time_offset="auto"` keeps times as read instead of subtracting 2400000.5 from full JDs. `Transit.from_lightkurve` returns full JD. A reduced time is declared by name: `time_offset="mjd"`, `"rjd"`, `"btjd"` or `"bkjd"` adds the format's offset; a number is still subtracted as given.

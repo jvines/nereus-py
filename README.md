@@ -1411,8 +1411,8 @@ res = s.fit_astrometry(
 The RV channel takes the star's Gaia DR4 epoch RVs: `gaia_dr4` is the DR4
 `source_id` (or a dict of options). They are fetched at run time (ESA archive,
 content-addressed cache, or local files) by the same code as a job config's
-`data.gaia_dr4` block, join the channel as the instrument `GAIA_RVS`
-(`gamma_GAIA_RVS`, `sigma_GAIA_RVS`) on its time base, and
+`data.gaia_dr4` block, join the channel as the instrument `Gaia`
+(`gamma_Gaia`, `sigma_Gaia`) on its time base, and
 `summary["gaia_dr4"]` records the products and their hashes. The DR4 epoch
 astrometry stays an `Astrometry` `iad` entry.
 
@@ -1430,7 +1430,7 @@ Dict keys: exactly one of `source_id` (DR4) and `dr3_source_id`, then
 `rv_instrument`, `drop_rv_outliers`, `offline`, `refresh`, `cache_dir`,
 `local_dir`, `epoch_rv_path`, `manifest`. Gaia epoch RVs are only published for
 G_RVS <= 14. The Gaia RVs are precise to roughly km/s, so give
-`sigma_GAIA_RVS` a prior wide enough for that.
+`sigma_Gaia` a prior wide enough for that.
 
 ### Relative astrometry (imaging)
 
