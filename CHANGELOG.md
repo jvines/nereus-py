@@ -2,6 +2,10 @@
 
 ## 0.4.57
 
+### Changed (time base)
+
+- **Times stay on full BJD_TDB.** Nereus 0.9.18 takes one time format, full BJD_TDB, and refuses anything else rather than guess its base. `read_rv` no longer converts BJD to MJD (its default was `time_offset=2400000.5`), and `time_offset="auto"` keeps times as read instead of subtracting 2400000.5 from full JDs. `Transit.from_lightkurve` returns full JD. A reduced time is declared by name: `time_offset="mjd"`, `"rjd"`, `"btjd"` or `"bkjd"` adds the format's offset; a number is still subtracted as given.
+
 - **Plots do not bin by default.** `bin_plots=True` (with `bin_target=`, `bin_gap=`) turns
   display binning on for the figures that can bin; it reaches Nereus as
   `output.bin_plots` / `output.bin_target` / `output.bin_gap`, in the fits and in `replot`.
