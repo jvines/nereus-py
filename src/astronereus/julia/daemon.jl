@@ -667,7 +667,7 @@ function act_load_rv(payload)
         names = String[get(rn, n, n) for n in names]
     end
 
-    off = Float64(get(payload, :time_offset, 2_400_000.5))
+    off = Float64(get(payload, :time_offset, 0.0))   # Nereus takes full BJD_TDB
     t   = Float64.(r.t) .- off
     return Dict{String,Any}(
         "data"        => _by_instrument(t, r.rv, r.rv_err, r.rv_inst, names, "rv", "rv_err"),

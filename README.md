@@ -289,34 +289,31 @@ refresh it.
 ## Getting data in
 
 Every channel takes its data as `{instrument: {t, <value>, <error>}}`, with times in
-MJD (days) and one instrument label per independent data source. Each instrument gets
-its own offset and jitter downstream. There are three ways in: a file, a table or
-arrays you already hold in Python, and the datasets Nereus ships.
+full BJD_TDB (days) and one instrument label per independent data source. Each
+instrument gets its own offset and jitter downstream. There are three ways in: a file, a
+table or arrays you already hold in Python, and the datasets Nereus ships.
 
 ### Time conventions
 
-Nereus models in MJD. `time_offset` is subtracted from the time column, and is applied
-the same way by every reader and constructor below.
+Nereus takes one time format, full BJD_TDB, and refuses times that are not, rather than
+guess their base: MJD and RJD differ by half a day, TESS BTJD and Kepler BKJD overlap,
+and a relative time has no zero point. Every reader and constructor below takes
+`time_offset`, applied the same way:
 
-| call | default `time_offset` | effect |
-|---|---|---|
-| `read_rv`, `RV.from_file` | `2400000.5` | BJD in, MJD out. Pass `0` for times already in MJD |
-| `read_photometry`, `Transit.from_file` | `0.0` | times are returned as read. For a BJD file pass `time_offset=2400000.5` |
-| `from_arrays`, `from_table`, `from_vizier` | `"auto"` | see below |
-
-`"auto"` subtracts 2400000.5 when the median time exceeds 2,000,000 (a full Julian
-Date) and leaves the column alone otherwise (an MJD). It cannot recognise
-mission-relative clocks: TESS BTJD (BJD - 2457000) and Kepler BKJD (BJD - 2454833)
-look like small numbers and pass through unchanged. Give the offset yourself, with the
-sign that makes `t - offset` an MJD:
+| `time_offset` | effect |
+|---|---|
+| `"auto"` (the default everywhere) | times kept as read: give full BJD_TDB |
+| `"mjd"`, `"rjd"`, `"btjd"`, `"bkjd"` | the format's offset is added (`"mjd"`: + 2400000.5; `"btjd"`: + 2457000; `"bkjd"`: + 2454833) |
+| a number | subtracted from the column as given |
 
 ```python
-TESS_BTJD_TO_MJD = 2400000.5 - 2457000       # t_mjd = t_btjd - (2400000.5 - 2457000)
-Transit.from_arrays(btjd, flux, err, time_offset=TESS_BTJD_TO_MJD)
+RV.from_arrays(t_mjd, rv_ms, err_ms, instrument="HARPS", time_offset="mjd")
+Transit.from_arrays(btjd, flux, err, time_offset="btjd")
 ```
 
-`Transit.from_lightkurve` avoids the problem by reading the epoch off the astropy
-`Time` object.
+`Transit.from_lightkurve` reads the epoch off the astropy `Time` object, so it needs
+no `time_offset`. The astrometric products (Hipparcos and Gaia IAD, HGCA, GOST) are
+converted by Nereus itself.
 
 ### Arrays and tables
 
@@ -324,7 +321,7 @@ Transit.from_arrays(btjd, flux, err, time_offset=TESS_BTJD_TO_MJD)
 import numpy as np
 from astronereus import RV, Transit
 
-rv = RV.from_arrays(t_bjd, rv_ms, err_ms, instrument="HARPS")      # BJD -> MJD automatically
+rv = RV.from_arrays(t_bjd, rv_ms, err_ms, instrument="HARPS")      # full BJD_TDB
 ```
 
 `instrument` is one label for every row, or a per-row sequence of labels. `rename`
@@ -358,7 +355,7 @@ table is usually BTJD, which `"auto"` will not convert.
 
 ```python
 fl = pd.DataFrame({"time": btjd, "pdcsap_flux": f, "pdcsap_flux_err": e})
-tr = Transit.from_table(fl, time_offset=2400000.5 - 2457000,
+tr = Transit.from_table(fl, time_offset="btjd",
                         normalize=True, instrument="TESS_s1")
 tr = Transit.from_arrays(t, flux, flux_err, instrument="TESS")
 ```
@@ -395,10 +392,10 @@ one is started if you do not pass `session=`).
 
 ```python
 with astronereus.session() as s:
-    rv  = s.read_rv("rv.csv")                          # BJD file; MJD out
+    rv  = s.read_rv("rv.csv")                          # BJD file, kept as BJD
     rv  = s.read_rv("hd.dat", rename={"j": "HIRES", "lick": "Lick"})
     lc  = s.read_photometry("lc.csv", instrument="TESS_s1",
-                            time_offset=2400000.5, trim_window=(2459001.0, 2459002.0))
+                            trim_window=(2459001.0, 2459002.0))
     rel = s.read_relastrom("relast.txt")
 ```
 
@@ -428,7 +425,7 @@ Each reader has a constructor that goes straight to a channel:
 
 ```python
 rv  = RV.from_file("rv.csv", session=s)
-tr  = Transit.from_file("lc.csv", session=s, time_offset=2400000.5)
+tr  = Transit.from_file("lc.csv", session=s)
 ast = Astrometry.from_relast_file("relast.txt", session=s)   # relative astrometry
 ```
 
@@ -634,7 +631,7 @@ and refuse any other; put other options in a `run_job` config.
 
 A `run_job` config is documented in
 [JOB_CONFIG.md](https://github.com/jvines/Nereus.jl/blob/main/docs/JOB_CONFIG.md);
-the examples below show the blocks each mode needs. Times are MJD, RVs and their
+the examples below show the blocks each mode needs. Times are full BJD_TDB, RVs and their
 errors are in m/s, flux is relative. Parameters are named `<name>_k<n>` per planet
 (`P_k1`, `K_k1`, `phic_k1`) and `<name>_<instrument>` per instrument (`gamma_HARPS`,
 `sigma_HARPS`, `jitter_TESS`). `fit_*` priors are written

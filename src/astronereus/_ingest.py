@@ -20,10 +20,29 @@ from typing import Any, Mapping, Sequence
 
 __all__ = ["as_columns", "group_by_instrument", "resolve_time"]
 
-#: Above this, a time column is a full Julian Date rather than an MJD.
-#: BJD is ~2.46e6 and MJD ~6e4, so there is no real overlap to get wrong.
+#: Above this, a time column is a full Julian Date.
 _JD_FLOOR = 2_000_000.0
-_JD_TO_MJD = 2_400_000.5
+
+#: Reduced time formats and what is ADDED to reach full BJD_TDB (Nereus takes
+#: full BJD_TDB only). Pass one of these names as `time_offset`.
+TIME_FORMATS = {"bjd": 0.0, "bjd_tdb": 0.0, "mjd": 2_400_000.5, "bmjd": 2_400_000.5,
+                "rjd": 2_400_000.0, "btjd": 2_457_000.0, "bkjd": 2_454_833.0}
+
+
+def time_offset_value(time_offset: Any) -> float:
+    """`time_offset` as the number SUBTRACTED from a time column: a number as
+    given, "auto" -> 0 (times kept as read), or a format name from
+    `TIME_FORMATS` -> minus its offset (the column is put on full BJD_TDB)."""
+    if time_offset is None or time_offset == "auto":
+        return 0.0
+    if isinstance(time_offset, str):
+        key = time_offset.strip().lower()
+        if key not in TIME_FORMATS:
+            raise ValueError(
+                f"time_offset {time_offset!r}: not a number, \"auto\" or one of "
+                + ", ".join(sorted(TIME_FORMATS)))
+        return -TIME_FORMATS[key]
+    return float(time_offset)
 
 
 def _seq(v) -> list:
@@ -88,25 +107,17 @@ def _pick(cols: dict[str, list], want: str | None, defaults: Sequence[str],
 
 
 def resolve_time(t: Sequence[float], time_offset: Any = "auto") -> list[float]:
-    """Put a time column on Nereus's scale (MJD).
+    """Put a time column on Nereus's scale, full BJD_TDB.
 
-    `time_offset="auto"` subtracts 2400000.5 when the values are full Julian
-    Dates and nothing when they are already MJD. That distinction is safe --
-    BJD is ~2.46e6, MJD ~6e4.
-
-    It is NOT safe for mission-relative scales: TESS BTJD (BJD-2457000) and
-    Kepler BKJD (BJD-2454833) both look like small numbers and would be left
-    alone. Pass the offset yourself for those, or use
-    `Transit.from_lightkurve`, which reads the scale off the astropy `Time`
-    object instead of guessing.
+    `time_offset="auto"` (the default) keeps the times as read: full BJD is
+    what Nereus takes. A reduced time cannot be told from its values (MJD and
+    RJD differ by half a day, BTJD and BKJD overlap), so declare it by name:
+    `time_offset="mjd"` (or "rjd", "btjd", "bkjd") adds the format's offset.
+    A number is subtracted as given. Nereus refuses times that are not full
+    BJD rather than guess their base.
     """
-    t = [float(x) for x in t]
-    if time_offset == "auto":
-        mid = sorted(t)[len(t) // 2] if t else 0.0
-        off = _JD_TO_MJD if mid > _JD_FLOOR else 0.0
-    else:
-        off = float(time_offset)
-    return [x - off for x in t]
+    off = time_offset_value(time_offset)
+    return [float(x) - off for x in t]
 
 
 def group_by_instrument(t, y, e, inst, ykey: str, ekey: str, *,
@@ -235,7 +246,7 @@ def _normalize(f, e):
 
 # --- lightkurve ---------------------------------------------------------------
 def _one_lightkurve(lc, *, normalize: bool, label: str | None):
-    """One lightkurve.LightCurve -> (t_mjd, flux, flux_err, label).
+    """One lightkurve.LightCurve -> (t_bjd, flux, flux_err, label).
 
     Time comes off `lc.time.jd`, so the mission's epoch offset (BTJD for TESS,
     BKJD for Kepler) is resolved by astropy rather than guessed here. That is
@@ -247,7 +258,7 @@ def _one_lightkurve(lc, *, normalize: bool, label: str | None):
             "expected a lightkurve LightCurve whose .time is an astropy Time; "
             f"got {type(lc).__name__}. If you already have plain arrays, use "
             "Transit.from_arrays.")
-    t = [float(x) - _JD_TO_MJD for x in _seq(time.jd)]
+    t = [float(x) for x in _seq(time.jd)]   # full JD; Nereus takes full BJD_TDB
     f = _seq(getattr(lc, "flux"))
     e_attr = getattr(lc, "flux_err", None)
     if e_attr is None:

@@ -118,7 +118,7 @@ env JULIA_DEPOT_PATH="$BUNDLE/depot:$BUNDLE/julia/share/julia" \
     "$JULIA" --project="$BUNDLE/depot/dev/Nereus" -e '
       using Nereus
       isempty(Nereus.ENGINES) && error("ENGINES is empty")
-      t   = collect(range(0.0, 300.0; length = 60))
+      t   = collect(range(2_459_000.0, 2_459_300.0; length = 60))   # full BJD_TDB
       rv  = 25.0 .* sin.(2π .* t ./ 11.7)
       err = fill(3.0, length(t))
       res = Nereus.fit_rv(Dict("SIM" => (t = t, rv = rv, rv_err = err));
