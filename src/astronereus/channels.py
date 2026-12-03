@@ -141,8 +141,8 @@ class RV(Channel):
       extra columns of `data[instrument]`, the way a job config's RV block
       carries them. Every instrument needs every named column.
     - `gaia_dr4`: the star's Gaia DR4 epoch RVs, fetched at run time (ESA archive,
-      cache, or local files) and added as the instrument `GAIA_RVS` with its own
-      `gamma_GAIA_RVS` and `sigma_GAIA_RVS`, on this channel's time base. A DR4
+      cache, or local files) and added as the instrument `Gaia` with its own
+      `gamma_Gaia` and `sigma_Gaia`, on this channel's time base. A DR4
       `source_id`, or a dict of the `data.gaia_dr4` options: `source_id` |
       `dr3_source_id`, `rv_instrument`, `drop_rv_outliers`, `offline`, `refresh`,
       `cache_dir`, `local_dir`, `epoch_rv_path`, `manifest`. The epoch astrometry
