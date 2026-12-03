@@ -520,7 +520,7 @@ function act_replot(payload)
     end
 
     envelope = (:op, :channels, :priors, :planets, :output_dir, :chains,
-                :plots, :plot_kwargs, :save_pdf)
+                :plots, :plot_kwargs, :save_pdf, :output)
     extra = Dict{Symbol,Any}()
     for (k, v) in pairs(payload)
         sk = Symbol(k); sk in envelope && continue; v === nothing && continue
@@ -537,8 +537,9 @@ function act_replot(payload)
     isempty(plist) && error("replot: plots is required")
     pk = _j(get(payload, :plot_kwargs, Dict{String,Any}()))
     pcfg = Dict{String,Any}(
-        "output"  => Dict{String,Any}("plots" => plist, "plot_kwargs" => pk,
-                                      "save_pdf" => Bool(get(payload, :save_pdf, false))),
+        "output"  => merge(Dict{String,Any}(_j(get(payload, :output, Dict{String,Any}()))),
+                           Dict{String,Any}("plots" => plist, "plot_kwargs" => pk,
+                                            "save_pdf" => Bool(get(payload, :save_pdf, false)))),
         "sampler" => Dict{String,Any}("name" => "pt_emcee",
                           "kwargs" => Dict{String,Any}("n_walkers" => size(chs_mcmc, 3))))
     mkpath(outdir)

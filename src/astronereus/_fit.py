@@ -32,6 +32,9 @@ _MODEL_KW = (
     "plots",             # Nereus's own figures, e.g. ["corner", "rv_phasefold"]
     "plot_kwargs",       # per-plot options
     "save_pdf",          # emit a .pdf next to every .png
+    "bin_plots",         # bool: display binning in the figures that can bin; default False (every point drawn)
+    "bin_target",        # points per phase bin when bin_plots is True
+    "bin_gap",           # astrometry normal-point gap (days) when bin_plots is True
     # Nereus >= 0.5.1. `_MODEL_KW` is a WHITELIST -- anything absent is
     # rejected here before it ever reaches Julia -- so these were added to
     # fit_* on the Julia side and then silently unreachable from Python,
@@ -90,6 +93,24 @@ def _gaia_extra(gaia_id, name, extra: dict | None = None) -> dict | None:
     return out or None
 
 
+_BIN_KW = ("bin_plots", "bin_target", "bin_gap")
+
+
+def _fold_bin_options(model_kw: dict) -> None:
+    """Move the plot-binning keywords into the `output` block, where Nereus reads
+    them (`output.bin_plots`, `output.bin_target`, `output.bin_gap`). Plots are
+    unbinned unless `bin_plots=True`."""
+    opts = {k: model_kw.pop(k) for k in _BIN_KW if model_kw.get(k) is not None}
+    for k in _BIN_KW:
+        model_kw.pop(k, None)
+    if opts:
+        if opts.get("bin_plots") is not None:
+            opts["bin_plots"] = bool(opts["bin_plots"])
+        out = dict(model_kw.get("output") or {})
+        out.update(opts)
+        model_kw["output"] = out
+
+
 def _run(session, op: str, channels: Sequence[Channel], *, planets,
          engine, stopping, output_dir, priors=None, stop_file=None,
          extra: dict[str, Any] | None = None, star: bool = False,
@@ -99,6 +120,7 @@ def _run(session, op: str, channels: Sequence[Channel], *, planets,
     if bad:
         raise TypeError(
             f"unknown keyword(s) {sorted(bad)}. Known: {', '.join(known)}")
+    _fold_bin_options(model_kw)
     payload = {
         "priors": priors or {},
         "op": op,
@@ -167,6 +189,7 @@ def replot(*channels: Channel, output_dir, plots, priors: dict | None = None,
     if bad:
         raise TypeError(
             f"unknown keyword(s) {sorted(bad)}. Known: {', '.join(_MODEL_KW)}")
+    _fold_bin_options(model_kw)
     payload = {
         "op": "replot",
         "channels": [c.to_wire() for c in channels],

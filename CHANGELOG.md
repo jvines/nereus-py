@@ -1,7 +1,22 @@
 # Changelog
 
-## 0.4.56
+## 0.4.57
 
+- **Plots do not bin by default.** `bin_plots=True` (with `bin_target=`, `bin_gap=`) turns
+  display binning on for the figures that can bin; it reaches Nereus as
+  `output.bin_plots` / `output.bin_target` / `output.bin_gap`, in the fits and in `replot`.
+  Needs the Nereus release that reads those keys.
+
+## 0.4.56
+- **`GaiaDR4` channel**: Gaia DR4 epoch RVs and epoch astrometry in the typed fits.
+  `fit_joint(rv, ast, GaiaDR4(source_id, epoch_astrometry=False), ...)`, or
+  `fit_joint(GaiaDR4(source_id))` for both products. The RVs join as the instrument
+  `GAIA_RVS` (`gamma_GAIA_RVS`, `sigma_GAIA_RVS`), the astrometry as `GaiaDR4_<id>`,
+  and the provenance is in the summary under `gaia_dr4`. Options are those of a job
+  config's `data.gaia_dr4` block (`offline`, `local_dir`, `cache_dir`, ...). Needs a
+  runtime with the `gaia_dr4` keyword (next Nereus release). With an `iad` entry for
+  the same star, give `epoch_astrometry=False`; otherwise it is refused as double
+  counting.
 Runs on the Nereus 0.9.17 runtime (typed `gaia_dr4` on the fits; burn-in guards).
 
 - **Gaia DR4 epoch RVs in the RV channel**: `RV(data=..., gaia_dr4=<DR4 source_id>)`, or
