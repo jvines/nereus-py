@@ -132,7 +132,7 @@ _UNITS = {
     "phic": "rad",                  # transit phase 2pi (Tc - t_ref_c) / P
     # derived rows (Nereus sends their unit; these cover an older runtime and
     # keep the "trend" prefix rule below from calling them m/s)
-    "sep_mas": "mas", "pa_deg": "deg",
+    "sep_mas": "mas",
     "trend_P_min": "d", "trend_K_min": "m/s",
     "trend_Msini_min": "M_jup", "trend_Mc_min_torres": "M_jup",
     "M_s_rho": "M_sun", "logg_s": "dex",
@@ -154,7 +154,7 @@ _M_EARTH_PER_M_SUN = 332946.0787
 #            sesinw median +0.320 with lo16 -0.299.
 _CIRC = {"Omega", "w", "omega", "Mo", "M0", "lambda", "phic",
          "Omega_deg", "w_deg", "omega_deg", "Mo_deg", "lambda_deg",
-         "phic_deg", "pa_deg"}
+         "phic_deg"}
 _SIGNED = {"sesinw", "secosw", "esinw", "ecosw"}
 
 

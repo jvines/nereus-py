@@ -6,6 +6,10 @@
 
 - `omega_p_deg` is gone from the derived rows (Nereus no longer reports it: it was `omega_deg` + 180°). `omega_deg` is the star's argument of periastron; the companion's is ω + 180°.
 
+### Removed
+
+- Companion position angle `pa_deg` from derived-parameter reporting metadata. Companion separation `sep_mas` remains available in mas.
+
 ## 0.4.57
 
 ### Changed (Gaia DR4)
@@ -144,7 +148,7 @@ decorrelation, model averaging over noise models, pointwise LOO, PPC χ² fixes)
 - Derived rows carry their unit from Julia too. The fallback map knows the new
   rows (`trend_P_min` in d, `trend_K_min` in m/s, `trend_Msini_min` and
   `trend_Mc_min_torres` in M_jup, `M_s_rho` in M_sun, `logg_s` in dex,
-  `sep_mas` in mas, `omega_p_deg` and `pa_deg` in deg).
+  `sep_mas` in mas, `omega_p_deg` in deg).
 
 ## 0.4.48
 

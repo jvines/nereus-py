@@ -50,3 +50,17 @@ def test_spectroscopy_metrics_are_dimensionless_derived_results():
     assert float(r.derived["TSM_k1"]) == 100.
     assert float(r.derived["ESM_k1"]) == 7.5
     assert r.derived["ESM_k1"].raw["unit"] == ""
+
+
+def test_companion_separation_is_reported_without_pa_metadata():
+    from astronereus._result import _CIRC, _UNITS
+
+    assert "pa_deg" not in _UNITS
+    assert "pa_deg" not in _CIRC
+    r = JobResult({"status": "ok", "derived": {"parameters": {
+        "sep_mas_k1": {"value": 25.0, "err_lo": 1.0, "err_hi": 2.0}}}})
+    assert "sep_mas_k1" in r.derived
+    assert float(r.derived["sep_mas_k1"]) == 25.0
+    table = str(r.table())
+    assert "sep_mas_k1" in table
+    assert "mas" in table
