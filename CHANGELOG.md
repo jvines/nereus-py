@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.58
 
 - TSM and ESM are standard dimensionless derived results when the planet and stellar inputs are available. Nereus fills missing `J_mag` / `K_mag` from cached 2MASS J / Ks photometry; explicit values win. Fit keywords accept `gaia_id`, `name`, `hip_id`, `ra_deg`, `dec_deg` and `photometry_offline=True` for cache-only lookup. Magnitude sources are in `result.raw["run_info"]["photometry"]`. The additive changes retain `PY_API_VERSION = 4`.
 
