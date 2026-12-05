@@ -37,3 +37,30 @@ def test_params_wins_when_both_are_present():
 
 def test_neither_gives_an_empty_table():
     assert len(JobResult({"status": "ok"}).params) == 0
+
+
+def test_spectroscopy_metrics_are_dimensionless_derived_results():
+    from astronereus._result import _UNITS
+
+    for key in ("TSM", "ESM"):
+        assert _UNITS[key] == ""
+    r = JobResult({"status": "ok", "derived": {"parameters": {
+        "TSM_k1": {"value": 100., "err_lo": 10., "err_hi": 12., "unit": ""},
+        "ESM_k1": {"value": 7.5, "err_lo": 0.5, "err_hi": 0.6, "unit": ""}}}})
+    assert float(r.derived["TSM_k1"]) == 100.
+    assert float(r.derived["ESM_k1"]) == 7.5
+    assert r.derived["ESM_k1"].raw["unit"] == ""
+
+
+def test_companion_separation_is_reported_without_pa_metadata():
+    from astronereus._result import _CIRC, _UNITS
+
+    assert "pa_deg" not in _UNITS
+    assert "pa_deg" not in _CIRC
+    r = JobResult({"status": "ok", "derived": {"parameters": {
+        "sep_mas_k1": {"value": 25.0, "err_lo": 1.0, "err_hi": 2.0}}}})
+    assert "sep_mas_k1" in r.derived
+    assert float(r.derived["sep_mas_k1"]) == 25.0
+    table = str(r.table())
+    assert "sep_mas_k1" in table
+    assert "mas" in table

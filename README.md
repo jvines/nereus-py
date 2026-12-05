@@ -4,7 +4,7 @@ Python client for [Nereus](https://github.com/jvines/Nereus.jl), a Julia package
 Bayesian orbit inference: radial velocities, transits, absolute and relative
 astrometry, Rossiter-McLaughlin, Doppler tomography, TTVs, spectroscopic binaries
 and trans-dimensional planet counts, alone or jointly. This page documents
-astronereus 0.4.57 against Nereus 0.9.18. Source:
+astronereus 0.4.58 against Nereus 0.9.19. Source:
 [jvines/nereus-py](https://github.com/jvines/nereus-py); licence:
 [LICENSE](https://github.com/jvines/nereus-py/blob/main/LICENSE).
 
@@ -884,6 +884,17 @@ keyword. The stellar keywords of a job's `star` block reach the derived table as
 (`fit_rv`, `fit_transit`, `fit_astrometry`, `fit_joint`). `Transit(use_rho_s=...)` and
 `Transit(rho_star=...)` were never read and now raise. For every other `model` option, use the
 job config below.
+
+The standard derived result includes dimensionless
+`r.derived["TSM_k1"]` and `r.derived["ESM_k1"]` when the planetary and stellar
+inputs are available. Missing `J_mag` / `K_mag` use cached 2MASS J / Ks from
+the target identified by `gaia_id`, `name`, `hip_id`, or `ra_deg` / `dec_deg`.
+Each supplied magnitude overrides its catalogue band. `photometry_offline=True`
+uses cached values only; failed lookups warn once and skip unavailable metrics.
+Sources are recorded in `r.raw["run_info"]["photometry"]` with the science
+output. The metrics use Kempton et al. (2018)'s zero-albedo temperature,
+independently of `Ab`; ESM uses `T_day = 1.10 Teq`. These additive keywords and
+outputs retain Python API v4.
 
 **What is sampled for the density.** Since Nereus 0.9.0 a transiting planet with free
 eccentricity (both eccentricity coordinates sampled) is fitted in the photo-eccentric

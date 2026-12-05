@@ -36,6 +36,18 @@ def _wire(fn, *args, **kw):
     return s.payload
 
 
+@pytest.mark.parametrize("identity", [{"gaia_id": 42}, {"name": "HD123"},
+                                    {"hip_id": 1}, {"ra_deg": 10., "dec_deg": -20.}])
+def test_metric_photometry_keywords_reach_julia(identity):
+    p = _wire(_fit.fit_joint, RV(_D), Transit(_P), planets=1,
+              J_mag=8.2, K_mag=7.7, T_eff=5800., photometry_offline=True,
+              **identity)
+    assert p["J_mag"] == 8.2 and p["K_mag"] == 7.7
+    assert p["photometry_offline"] is True
+    for key, value in identity.items():
+        assert p[key] == value
+
+
 def test_fit_rv_keywords_ride_on_the_channel():
     p = _wire(_fit.fit_rv, _D, planets=[], trend_order=1, jitter=2.0)
     (ch,) = p["channels"]
