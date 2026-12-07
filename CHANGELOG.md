@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `TransdimPTEmcee` accepts `noise_state_posterior` and its fixed mixture weight.
+  Menu dictionaries pass `state_posterior`, `state_posterior_weight`, and
+  `init_state`; explicit transdim dictionaries accept `noise_init_state`.
+
 - **Plots do not bin by default.** `bin_plots=True` (with `bin_target=`, `bin_gap=`) turns
   display binning on for the figures that can bin; it reaches Nereus as
   `output.bin_plots` / `output.bin_target` / `output.bin_gap`, in the fits and in `replot`.

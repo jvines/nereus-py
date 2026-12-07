@@ -461,6 +461,8 @@ class TransdimPTEmcee(Engine):
     n_birth_refine: int | None = None
     noise_swap: bool | None = None
     noise_swap_rate: float | None = None
+    noise_state_posterior: dict[str, str] | None = None
+    noise_state_posterior_weight: float | None = None
     n_noise_bridge: int | None = None
     n_noise_relax: int | None = None
     untemper_transit: bool | None = None

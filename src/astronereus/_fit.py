@@ -222,6 +222,11 @@ def fit_rv(rv: RV | dict, *, planets: int | Sequence[int] = 1,
     "instruments": ["HARPS"], "kwargs": {...}}]` is a job config's
     `noise_models` block; `noise_menu={"indicators": ["bis", "fwhm"]}` is its
     `noise_menu` (with `transdim=` the menu's models are toggled by the sampler).
+    The menu dict accepts `init_state` (a summary member label, `"none"`, or a
+    dict keyed by 1-based exclusion-group index), `state_posterior` (member
+    label to fixed-fit chain path), and `state_posterior_weight` (default 0.5).
+    The explicit `noise_models` route accepts `transdim={"noise_init_state": ...}`;
+    setting both initial-state keys is an error.
     The activity columns they read come from `RV(indicators=..., indicator_cols=...)`.
     `noise` is the older spelling of `noise_models`.
     """
