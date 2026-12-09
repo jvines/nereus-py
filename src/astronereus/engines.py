@@ -32,7 +32,16 @@ from typing import Any, Literal, Sequence
 
 
 class Engine:
-    """Base. `name` is the Julia sampler; `options()` its keyword arguments."""
+    """Base. `name` is the Julia sampler; `options()` its keyword arguments.
+
+    On init-capable engines, prefer ``init={"P_k1": 12.3, ...}`` to a
+    positional vector. Nereus validates against the loaded model's unfrozen
+    parameter names and prior support, fills omitted names normally and logs
+    them. Positional dimensions are checked in Julia before sampling.
+    Named values are physical; MAP's positional vector keeps its historical
+    unconstrained convention. PT matrices are parameters x chains; PTEmcee
+    and Ensemble matrices are walkers x parameters.
+    """
 
     name: str = ""
     # The `init_strategy` values the Julia sampler implements, for the engines
@@ -80,6 +89,7 @@ class PT(Engine):
     and 15 is 32768. Cost roughly doubles per round.
     """
     name = "pt"
+    init: Sequence[float] | Sequence[Sequence[float]] | dict[str, float] | None = None
     _init_strategies = ("prior", "pathfinder")
     n_rounds: int | None = None
     n_chains: int | None = None
@@ -173,6 +183,7 @@ class PTEmcee(Engine):
     "map_scatter". Anything else is a ValueError.
     """
     name = "pt_emcee"
+    init: Sequence[float] | Sequence[Sequence[float]] | dict[str, float] | None = None
     _init_strategies = ("prior", "pathfinder", "map_scatter")
     # This field was typed Literal["prior", "ball", "map"]: neither of the last
     # two was ever implemented, and both ran the prior draw. "map" meant the MAP
@@ -508,6 +519,7 @@ class NUTS(Engine):
     "Enzyme" for high-dimensional or GP-heavy models.
     """
     name = "nuts"
+    init: Sequence[float] | dict[str, float] | None = None
     n_samples: int | None = None
     n_warmup: int | None = None
     n_chains: int | None = None
@@ -535,6 +547,7 @@ class MAP(Engine):
     a fit.
     """
     name = "map"
+    init: Sequence[float] | dict[str, float] | None = None
     method: Literal["LBFGS", "NelderMead", "BFGS"] | None = None
     n_starts: int | None = None
     maxiter: int | None = None
@@ -559,6 +572,7 @@ class SMC(Engine):
 class Ensemble(Engine):
     """Plain affine-invariant ensemble (single temperature)."""
     name = "ensemble"
+    init: Sequence[float] | Sequence[Sequence[float]] | dict[str, float] | None = None
     n_walkers: int | None = None
     n_steps: int | None = None
     n_burnin: int | None = None
@@ -581,6 +595,7 @@ class Ensemble(Engine):
 class ESS(Engine):
     """Elliptical slice sampling — Gaussian-prior latent models."""
     name = "ess"
+    init: Sequence[float] | dict[str, float] | None = None
     n_samples: int | None = None
     n_burnin: int | None = None
     n_chains: int | None = None
