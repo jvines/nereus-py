@@ -118,6 +118,9 @@ def _run(session, op: str, channels: Sequence[Channel], *, planets,
          extra: dict[str, Any] | None = None, star: bool = False,
          config_overrides: dict | None = None, **model_kw):
     known = _MODEL_KW + (_STAR_KW if star else ())
+    if op in ("fit_rv", "fit_transit"):
+        # These fits have no astrometric planet whose parallax can be looked up.
+        known = tuple(k for k in known if k not in ("gaia_id", "name"))
     bad = set(model_kw) - set(known)
     if bad:
         raise TypeError(
