@@ -417,6 +417,8 @@ class RJMCMC(Engine):
 class TransdimPTEmcee(Engine):
     """Trans-dim parallel-tempered ensemble. The blind-search workhorse."""
     name = "transdim_pt_emcee"
+    # Default in Julia is cold (beta=1); all opts into every temperature.
+    move_log: Literal["cold", "all", "none"] | None = None
     n_temps: int | None = None
     n_walkers: int | None = None
     n_steps: int | None = None
@@ -459,6 +461,8 @@ class TransdimPTEmcee(Engine):
     n_birth_refine: int | None = None
     noise_swap: bool | None = None
     noise_swap_rate: float | None = None
+    noise_state_posterior: dict[str, str] | None = None
+    noise_state_posterior_weight: float | None = None
     n_noise_bridge: int | None = None
     n_noise_relax: int | None = None
     untemper_transit: bool | None = None
