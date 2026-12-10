@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.59
+
+- Runs against Nereus 0.9.20.
+- `fit_rv` and `fit_transit` refuse `gaia_id` and `name`: a single-technique fit has no astrometric planet to look them up for. Other stellar options still reach Julia.
+- Sampler `init` accepts a name -> value dict as well as a positional vector.
+- `TransdimPTEmcee(move_log=...)` (`"cold"`, `"all"` or `"none"`); noise-menu `state_posterior` / `init_state` and trans-dim `noise_init_state` fields.
+
 ## 0.4.58
 
 - TSM and ESM are standard dimensionless derived results when the planet and stellar inputs are available. Nereus fills missing `J_mag` / `K_mag` from cached 2MASS J / Ks photometry; explicit values win. Fit keywords accept `gaia_id`, `name`, `hip_id`, `ra_deg`, `dec_deg` and `photometry_offline=True` for cache-only lookup. Magnitude sources are in `result.raw["run_info"]["photometry"]`. The additive changes retain `PY_API_VERSION = 4`.
