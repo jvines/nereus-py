@@ -48,6 +48,17 @@ def test_metric_photometry_keywords_reach_julia(identity):
         assert p[key] == value
 
 
+@pytest.mark.parametrize("fn,data", [(_fit.fit_rv, _D), (_fit.fit_transit, _P)])
+def test_single_technique_stellar_options_reach_julia(fn, data):
+    stellar = {"T_eff": 5800., "J_mag": 8.2, "K_mag": 7.7, "Ab": 0.3,
+               "sigma_M_s": 0.1, "sigma_R_s": 0.1, "sigma_T_eff": 100.,
+               "distance_pc": 10., "trend_sep_arcsec": 1., "separation_epoch": 2016.,
+               "hip_id": 1, "ra_deg": 10., "dec_deg": -20., "photometry_offline": True}
+    p = _wire(fn, data, **stellar)
+    for key, value in stellar.items():
+        assert p[key] == value
+
+
 def test_fit_rv_keywords_ride_on_the_channel():
     p = _wire(_fit.fit_rv, _D, planets=[], trend_order=1, jitter=2.0)
     (ch,) = p["channels"]

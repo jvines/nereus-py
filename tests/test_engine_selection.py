@@ -16,6 +16,11 @@ import pytest
 from astronereus import _fit, engines
 
 
+@pytest.mark.parametrize("mode", ["cold", "all", "none"])
+def test_transdim_move_log_is_reachable(mode):
+    assert engines.TransdimPTEmcee(move_log=mode).options() == {"move_log": mode}
+
+
 class _Channel:
     def to_wire(self):
         return {"kind": "RV", "data": {}}

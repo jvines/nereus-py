@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.59
+
+- Runs against Nereus 0.9.20.
+- `fit_rv` and `fit_transit` refuse `gaia_id` and `name`: a single-technique fit has no astrometric planet to look them up for. Other stellar options still reach Julia.
+- Sampler `init` accepts a name -> value dict as well as a positional vector.
+- `TransdimPTEmcee(move_log=...)` (`"cold"`, `"all"` or `"none"`); noise-menu `state_posterior` / `init_state` and trans-dim `noise_init_state` fields.
+
 ## 0.4.58
 
 - TSM and ESM are standard dimensionless derived results when the planet and stellar inputs are available. Nereus fills missing `J_mag` / `K_mag` from cached 2MASS J / Ks photometry; explicit values win. Fit keywords accept `gaia_id`, `name`, `hip_id`, `ra_deg`, `dec_deg` and `photometry_offline=True` for cache-only lookup. Magnitude sources are in `result.raw["run_info"]["photometry"]`. The additive changes retain `PY_API_VERSION = 4`.
@@ -19,6 +26,10 @@
 ### Changed (time base)
 
 - **Times stay on full BJD_TDB.** Nereus 0.9.18 takes one time format, full BJD_TDB, and refuses anything else rather than guess its base. `read_rv` no longer converts BJD to MJD (its default was `time_offset=2400000.5`), and `time_offset="auto"` keeps times as read instead of subtracting 2400000.5 from full JDs. `Transit.from_lightkurve` returns full JD. A reduced time is declared by name: `time_offset="mjd"`, `"rjd"`, `"btjd"` or `"bkjd"` adds the format's offset; a number is still subtracted as given.
+
+- `TransdimPTEmcee` accepts `noise_state_posterior` and its fixed mixture weight.
+  Menu dictionaries pass `state_posterior`, `state_posterior_weight`, and
+  `init_state`; explicit transdim dictionaries accept `noise_init_state`.
 
 - **Plots do not bin by default.** `bin_plots=True` (with `bin_target=`, `bin_gap=`) turns
   display binning on for the figures that can bin; it reaches Nereus as

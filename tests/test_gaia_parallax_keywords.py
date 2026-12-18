@@ -79,11 +79,15 @@ def test_name_type_is_checked(bad):
 
 
 @pytest.mark.parametrize("fn", [_fit.fit_rv, _fit.fit_transit])
-def test_single_technique_fits_without_astrometry_do_not_take_them(fn):
+@pytest.mark.parametrize("identity", [{"gaia_id": 5}, {"name": "HIP 103836"},
+                                    {"gaia_id": None}, {"name": None}])
+def test_single_technique_fits_without_astrometry_do_not_take_them(fn, identity):
     """No astrometric planet there: nothing to look up, and the keyword is refused."""
     data = _RV.data
+    s = _Session()
     with pytest.raises(TypeError, match="unknown keyword"):
-        fn(data, gaia_id=5, session=_Session())
+        fn(data, **identity, session=s)
+    assert s.payload is None
 
 
 def test_run_job_star_block_passes_through_untouched():
