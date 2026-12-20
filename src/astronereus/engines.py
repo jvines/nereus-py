@@ -206,6 +206,9 @@ class PTEmcee(Engine):
     ladder_adapt_window: int | None = None
     ladder_adapt_ν0: float | None = None
     ladder_adapt_K: float | None = None
+    # Nereus 0.9.21 and later. How adapt_ladder moves the rungs: "barrier" (the
+    # Julia default, by the swap-rejection barrier) or "vousden".
+    ladder_adapt_method: Literal["barrier", "vousden"] | None = None
     science_params: Sequence[str] | None = None
     rhat_threshold: float | None = None
     tail_ess_threshold: float | None = None
