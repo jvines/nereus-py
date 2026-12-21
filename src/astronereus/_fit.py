@@ -28,7 +28,7 @@ _DEFAULT_STOP = None
 # hardcoded planets/engine/output_dir/priors and silently dropped the rest.
 _MODEL_KW = (
     "transdim",          # True | int | config block -> trans-dim birth/death
-    "external_priors",   # priors on DERIVED quantities: ecc, rho_s
+    "external_priors",   # priors on DERIVED quantities: ecc, rho_s, K, q, joint_normal
     "plots",             # Nereus's own figures, e.g. ["corner", "rv_phasefold"]
     "plot_kwargs",       # per-plot options
     "save_pdf",          # emit a .pdf next to every .png
