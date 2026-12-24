@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.4.60
 
+- Runs against Nereus 0.9.21. pt_emcee now adapts the temperature ladder it builds by default (`PTEmcee(adapt_ladder=False)` keeps the fixed geometric ladder; explicit `betas` stay fixed); `external_priors` take `"K"` and `"q"` per planet.
+- `PTEmcee(ladder_adapt_method=...)` and `TransdimPTEmcee(ladder_adapt_method=...)`: `"barrier"` (the default) or `"vousden"`.
 - Font sizes per part of a figure: every `fit_*` and `replot` take `labelsize`, `ticklabelsize`, `legendsize`, `titlesize` and `annotationsize` (points). They apply to every figure the call draws, `ppc.png` and `detection_limits.png` included; a part not given keeps the figure's own size. A size that is not a positive number raises `ValueError` before anything is sent. Needs Nereus 0.9.21.
 
 ## 0.4.59
