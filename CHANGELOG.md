@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `priors=` is checked before anything is sent. Each value must be a prior from `astronereus.priors` (a dict with a string `"type"`), a number (fixed) or None. Anything else, such as a tuple `("uniform", 10, 15)`, raises a `TypeError` naming the parameter instead of failing in Julia with a `MethodError` from `_as_prior`.
+
 ## 0.4.60
 
 - Runs against Nereus 0.9.21. pt_emcee now adapts the temperature ladder it builds by default (`PTEmcee(adapt_ladder=False)` keeps the fixed geometric ladder; explicit `betas` stay fixed); `external_priors` take `"K"` and `"q"` per planet.

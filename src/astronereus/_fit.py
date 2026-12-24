@@ -17,6 +17,7 @@ from typing import Any, Literal, Mapping, Sequence
 from . import engines as _eng
 from .channels import (RV, Astrometry, Channel, Night, RM, SB2, Transit,
                        TTV)
+from .priors import _check_priors
 from .stopping import Stopping
 
 _DEFAULT_STOP = None
@@ -174,7 +175,7 @@ def _run(session, op: str, channels: Sequence[Channel], *, planets,
     if pk is not None:
         model_kw["plot_kwargs"] = pk
     payload = {
-        "priors": priors or {},
+        "priors": _check_priors(priors),
         "op": op,
         "channels": [c.to_wire() for c in channels],
         "planets": planets,
@@ -251,7 +252,7 @@ def replot(*channels: Channel, output_dir, plots, priors: dict | None = None,
     payload = {
         "op": "replot",
         "channels": [c.to_wire() for c in channels],
-        "priors": priors or {},
+        "priors": _check_priors(priors),
         "planets": planets,
         "output_dir": str(output_dir),
         "plots": list(plots) if not isinstance(plots, str) else [plots],
