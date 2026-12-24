@@ -35,6 +35,14 @@ _MODEL_KW = (
     "bin_plots",         # bool: display binning in the figures that can bin; default False (every point drawn)
     "bin_target",        # points per phase bin when bin_plots is True
     "bin_gap",           # astrometry normal-point gap (days) when bin_plots is True
+    # Font sizes of every figure the call draws, in points, one per part of
+    # the figure (`_FONT_KW`). Sent in `plot_kwargs`; Nereus applies them to
+    # every figure, the PPC and detection-limit figures included.
+    "labelsize",         # axis and colorbar labels, the shared y label of a stack
+    "ticklabelsize",     # tick labels of axes and colorbars
+    "legendsize",        # legend entries and titles
+    "titlesize",         # axis titles
+    "annotationsize",    # text inside a panel: panel tags, peak labels, statistics
     # Nereus >= 0.5.1. `_MODEL_KW` is a WHITELIST -- anything absent is
     # rejected here before it ever reaches Julia -- so these were added to
     # fit_* on the Julia side and then silently unreachable from Python,
@@ -113,6 +121,42 @@ def _fold_bin_options(model_kw: dict) -> None:
         model_kw["output"] = out
 
 
+# Nereus `FONT_SIZE_KEYS`: one size (points) per part of a figure.
+_FONT_KW = ("labelsize", "ticklabelsize", "legendsize", "titlesize",
+            "annotationsize")
+
+
+def _check_font_size(key: str, value) -> float:
+    if (isinstance(value, bool) or not isinstance(value, (int, float))
+            or not value == value or value in (float("inf"), float("-inf"))
+            or value <= 0):
+        raise ValueError(f"{key} must be a positive number of points; got {value!r}")
+    return float(value)
+
+
+def _fold_font_sizes(model_kw: dict, plot_kwargs: dict | None = None) -> dict | None:
+    """Move the font-size keywords (`_FONT_KW`) into `plot_kwargs`, where Nereus
+    reads them, and return it. A part left out, or None, keeps the figure's own
+    size. The keyword and a `plot_kwargs` entry for the same part must agree."""
+    sizes = {k: _check_font_size(k, model_kw.pop(k)) for k in _FONT_KW
+             if model_kw.get(k) is not None}
+    for k in _FONT_KW:
+        model_kw.pop(k, None)
+    pk = dict(plot_kwargs) if plot_kwargs is not None else None
+    for k in _FONT_KW:
+        if pk is not None and pk.get(k) is not None:
+            pk[k] = _check_font_size(k, pk[k])
+    if not sizes:
+        return pk
+    pk = pk or {}
+    clash = sorted(k for k, v in sizes.items() if k in pk and pk[k] != v)
+    if clash:
+        raise ValueError(f"{', '.join(clash)} given both as a keyword and in "
+                         "plot_kwargs with different values")
+    pk.update(sizes)
+    return pk
+
+
 def _run(session, op: str, channels: Sequence[Channel], *, planets,
          engine, stopping, output_dir, priors=None, stop_file=None,
          extra: dict[str, Any] | None = None, star: bool = False,
@@ -126,6 +170,9 @@ def _run(session, op: str, channels: Sequence[Channel], *, planets,
         raise TypeError(
             f"unknown keyword(s) {sorted(bad)}. Known: {', '.join(known)}")
     _fold_bin_options(model_kw)
+    pk = _fold_font_sizes(model_kw, model_kw.get("plot_kwargs"))
+    if pk is not None:
+        model_kw["plot_kwargs"] = pk
     payload = {
         "priors": priors or {},
         "op": op,
@@ -189,12 +236,18 @@ def replot(*channels: Channel, output_dir, plots, priors: dict | None = None,
     because that file stores the posterior and the RV points, not the
     astrometric abscissae or the model configuration — rebuilding the target
     takes seconds against minutes of sampling.
+
+    Font sizes, in points, one per part of the figure (as on every fit_*):
+    `labelsize` (axis and colorbar labels), `ticklabelsize`, `legendsize`,
+    `titlesize` (axis titles) and `annotationsize` (text inside a panel). A part
+    not given keeps the figure's own size.
     """
     bad = set(model_kw) - set(_MODEL_KW)
     if bad:
         raise TypeError(
             f"unknown keyword(s) {sorted(bad)}. Known: {', '.join(_MODEL_KW)}")
     _fold_bin_options(model_kw)
+    plot_kwargs = _fold_font_sizes(model_kw, plot_kwargs)
     payload = {
         "op": "replot",
         "channels": [c.to_wire() for c in channels],
