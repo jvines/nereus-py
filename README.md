@@ -4,7 +4,7 @@ Python client for [Nereus](https://github.com/jvines/Nereus.jl), a Julia package
 Bayesian orbit inference: radial velocities, transits, absolute and relative
 astrometry, Rossiter-McLaughlin, Doppler tomography, TTVs, spectroscopic binaries
 and trans-dimensional planet counts, alone or jointly. This page documents
-astronereus 0.4.59 against Nereus 0.9.20. Source:
+astronereus 0.4.60 against Nereus 0.9.21. Source:
 [jvines/nereus-py](https://github.com/jvines/nereus-py); licence:
 [LICENSE](https://github.com/jvines/nereus-py/blob/main/LICENSE).
 
@@ -1952,6 +1952,27 @@ Figures draw every point they fitted. Display binning (RV and transit phase fold
 astrometry sky plots) is opt-in: `bin_plots=True`, with `bin_target=` (points per phase
 bin) and `bin_gap=` (astrometry normal-point gap in days). They are sent as
 `output.bin_plots`, `output.bin_target` and `output.bin_gap`.
+
+Font sizes are set per part of the figure, in points, on any `fit_*` call and on
+`replot`:
+
+| keyword          | sets                                                         | default |
+|------------------|--------------------------------------------------------------|---------|
+| `labelsize`      | axis and colorbar labels, the shared y label of a stack      | 22      |
+| `ticklabelsize`  | tick labels of axes and colorbars                            | 20      |
+| `legendsize`     | legend entries and legend titles                             | 11–18, by figure |
+| `titlesize`      | axis titles                                                  | 22      |
+| `annotationsize` | text inside a panel: panel tags, peak and FAP labels, transit numbers, statistics boxes | 11–22, by figure |
+
+```python
+r = s.fit_rv(rv, planets=1, output_dir="out/res", plots=["corner", "rv_phasefold"],
+             labelsize=28, ticklabelsize=24, legendsize=20)
+replot(RV(...), output_dir="out/res", plots=["rv_phasefold"], annotationsize=18)
+```
+
+A part left out keeps the figure's own size. They apply to every figure the call
+draws, `ppc.png` and `detection_limits.png` included, and are sent as the
+`plot_kwargs` keys of the same names (a `run_job` config sets them there).
 
 ### Output files
 

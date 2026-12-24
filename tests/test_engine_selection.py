@@ -141,3 +141,9 @@ def test_transdim_ladder_method_and_likelihood_off_are_reachable():
     """Nereus 0.9.15 transdim_pt_emcee options; undeclared fields cannot be passed."""
     o = engines.TransdimPTEmcee(ladder_adapt_method="vousden", likelihood_off=True).options()
     assert o == {"ladder_adapt_method": "vousden", "likelihood_off": True}
+
+
+def test_pt_emcee_ladder_method_is_reachable():
+    """Nereus 0.9.21: pt_emcee adapts its ladder like transdim_pt_emcee."""
+    o = engines.PTEmcee(adapt_ladder=True, ladder_adapt_method="vousden").options()
+    assert o == {"adapt_ladder": True, "ladder_adapt_method": "vousden"}
