@@ -19,13 +19,50 @@ an empty range or a negative sigma fails here rather than minutes into a run.
 from __future__ import annotations
 
 import math
-from typing import Any
+import numbers
+from typing import Any, Mapping
 
 
 def _num(x: Any, name: str) -> float:
     if isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x):
         raise ValueError(f"{name} must be a finite number; got {x!r}")
     return float(x)
+
+
+def _check_priors(priors: Any) -> dict[str, Any]:
+    """The `priors=` of a fit_* or replot, checked before it reaches Julia.
+
+    Each value must be a prior dict (`{"type": ...}`, what the constructors
+    here return), a plain number (fixed) or None. Anything else (a tuple like
+    `("uniform", 10, 15)`, a string) used to cross the wire and come back as a
+    Julia MethodError from `_as_prior`.
+    """
+    if priors is None:
+        return {}
+    if not isinstance(priors, Mapping):
+        raise TypeError(
+            f"priors must be a dict of parameter name -> prior; got "
+            f"{type(priors).__name__}")
+    for k, v in priors.items():
+        if not isinstance(k, str):
+            raise TypeError(f"priors: parameter names are strings; got {k!r}")
+        if v is None:
+            continue
+        if isinstance(v, Mapping):
+            if not isinstance(v.get("type"), str):
+                raise TypeError(
+                    f"priors[{k!r}]: a prior dict needs a string \"type\" "
+                    f"(build it with astronereus.priors, e.g. "
+                    f"priors.uniform(lo, hi)); got {dict(v)!r}")
+            continue
+        if isinstance(v, numbers.Real) and not isinstance(v, bool):
+            if not math.isfinite(float(v)):
+                raise ValueError(f"priors[{k!r}]: a fixed value must be finite; got {v!r}")
+            continue
+        raise TypeError(
+            f"priors[{k!r}]: expected a prior from astronereus.priors (e.g. "
+            f"priors.uniform(lo, hi)), a number (fixed) or None; got {v!r}")
+    return dict(priors)
 
 
 def uniform(lo: float, hi: float) -> dict[str, Any]:
